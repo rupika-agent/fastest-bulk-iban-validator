@@ -6,6 +6,19 @@
 // to the end of the number). Output is written straight into a growable
 // Buffer, 9 or 11 bytes per line.
 //
+// Edge cases the byte scan must get right (all covered by the kit's
+// ex2-edges example and by a 25k-case fuzz against a BigInt reference):
+// - upper-casing is range-checked (a-z only): '{' must stay a non-letter,
+//   never become '[' the way a blind bit-clear would make it;
+// - check digits 00, 01 and 99 pass when the number is 1 mod 97;
+// - a line beginning XX can be VALID; length is 15..34 after spaces are
+//   removed, counted in bytes (a non-ASCII byte can only make the line
+//   INVALID via the pattern, so byte length == char length whenever the
+//   line could be valid);
+// - empty lines and spaces-only lines are still answered: XX INVALID;
+// - a lone CR is a line break, CRLF is one break, and the last line needs
+//   no trailing line break.
+//
 // I/O: graded runs read the one /input/<id>.in file and write
 // /output/<id>.out. Run locally with stdin/stdout instead:
 //   node main.mjs < sample.txt
